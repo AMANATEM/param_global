@@ -61,6 +61,34 @@ frappe.provide("param_global.ligne_manuelle");
 		frappe.model.set_value.__pg_ligne_manuelle = true;
 	}
 
+	// ─── 1 bis. Le tarif relu par ERPNext ne touche jamais une ligne manuelle ──
+	// Changer la quantité, le client ou l'unité fait relire le tarif de chaque
+	// ligne (`apply_price_list`), et `_set_values_for_item_list` recopie alors
+	// `price_list_rate` dans `rate`. Pour I00001 ce tarif vaut 0,00 — dès qu'il
+	// existe, c'est-à-dire dès le premier enregistrement d'un document à ligne
+	// manuelle après un migrate (auto-insertion ERPNext, forcée à 0 par
+	// `article_manuel.py`) : le prix saisi à la main tombait à zéro. Reproduit
+	// le 2026-11-30. Une ligne manuelle n'a pas de tarif : on l'écarte de la
+	// réponse, son prix reste celui qu'on a tapé. Vaut pour BL, Devis, BC et BR,
+	// qui passent tous par ce contrôleur ERPNext (le Retour, doctype custom, non).
+	// Posé au chargement ET au `setup` de chaque formulaire concerné : le
+	// correctif ne dépend pas de l'ordre de chargement des bundles des apps.
+	function proteger_prix() {
+		const TC = window.erpnext && erpnext.TransactionController;
+		if (!TC || !TC.prototype._set_values_for_item_list) return false;
+		if (TC.prototype.__pg_ligne_manuelle) return true;
+		const appliquer_origine = TC.prototype._set_values_for_item_list;
+		TC.prototype._set_values_for_item_list = function (children) {
+			const gardes = (children || []).filter(
+				(c) => !est_ligne_manuelle(c && locals[c.doctype] && locals[c.doctype][c.name])
+			);
+			return appliquer_origine.call(this, gardes);
+		};
+		TC.prototype.__pg_ligne_manuelle = true;
+		return true;
+	}
+	proteger_prix();
+
 	// ─── 2. Filet à l'enregistrement ─────────────────────────────────────────
 	function reparer(frm) {
 		(frm.doc.items || []).forEach((row) => {
@@ -75,5 +103,16 @@ frappe.provide("param_global.ligne_manuelle");
 		});
 	}
 
-	DOCUMENTS.forEach((dt) => frappe.ui.form.on(dt, { validate: reparer }));
+	DOCUMENTS.forEach((dt) =>
+		frappe.ui.form.on(dt, {
+			setup: () => {
+				if (!proteger_prix() && dt !== "Retour") {
+					console.warn(
+						"[ligne_manuelle] contrôleur ERPNext introuvable : prix non protégé"
+					);
+				}
+			},
+			validate: reparer,
+		})
+	);
 })();

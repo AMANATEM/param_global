@@ -4,6 +4,31 @@ Toutes les modifications notables de l'app **Param Global** sont documentées ic
 
 ---
 
+## [1.44.0] - 2026-11-30
+
+### Le prix d'une ligne manuelle ne retombe plus à 0
+
+- Changer la quantité, le client ou l'unité fait relire à ERPNext le tarif de
+  chaque ligne, et ce tarif est recopié dans le prix. Pour `I00001` il vaut
+  0,00 dès qu'il existe — ERPNext le recrée de lui-même au premier
+  enregistrement d'un document à ligne manuelle après chaque migrate. D'où le
+  « parfois » : le prix saisi à la main tombait à zéro sur le BL.
+- `pg_ligne_manuelle` écarte désormais les lignes manuelles de la réponse
+  (`TransactionController._set_values_for_item_list`) : leur prix reste celui
+  saisi. Vaut pour BL, Devis, Bon de Commande et Bon de Réception. Les articles
+  du catalogue continuent de recevoir leur tarif.
+- Le correctif est posé au chargement ET au `setup` de chaque formulaire : il ne
+  dépend pas de l'ordre de chargement des bundles.
+
+### Lignes vides de fin — aussi depuis un autre onglet
+
+- Correctif de 1.43.0 : enregistrer depuis un autre onglet du formulaire
+  (Ctrl+S sur « Observation ») sautait le nettoyage, la grille n'étant pas
+  visible. Le test porte maintenant sur l'état d'affichage du champ
+  (`disp_status`), plus sur sa visibilité à l'écran.
+
+---
+
 ## [1.43.0] - 2026-11-30
 
 ### Lignes vides en fin de grille retirées à l'enregistrement

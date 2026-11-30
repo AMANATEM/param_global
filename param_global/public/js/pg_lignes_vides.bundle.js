@@ -88,8 +88,13 @@
 			if (df_table.fieldtype !== "Table") return;
 			const champ = frm.fields_dict[df_table.fieldname];
 			const grille = champ && champ.grid;
-			if (!grille || df_table.hidden || df_table.read_only) return;
-			if (!champ.$wrapper || !champ.$wrapper.is(":visible")) return;
+			// « Affichée » au sens du formulaire (disp_status), et non `:visible` :
+			// enregistrer depuis un autre onglet (Ctrl+S sur « Observation ») ne
+			// doit pas sauter le nettoyage. Une table masquée par depends_on, par
+			// `toggle_display` ou en lecture seule n'est jamais touchée.
+			const df_courant = champ.df || df_table;
+			if (!grille || df_courant.hidden || df_courant.read_only) return;
+			if (champ.disp_status && champ.disp_status !== "Write") return;
 
 			const lignes = frm.doc[df_table.fieldname] || [];
 			if (!lignes.length) return;
