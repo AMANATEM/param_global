@@ -4,6 +4,26 @@ Toutes les modifications notables de l'app **Param Global** sont documentées ic
 
 ---
 
+## [1.43.0] - 2026-11-30
+
+### Lignes vides en fin de grille retirées à l'enregistrement
+
+- Nouveau bundle desk-wide `pg_lignes_vides.bundle.js`, sur **tous les
+  documents en brouillon** (« Enregistrer » comme « Valider ») : les lignes
+  vides sont retirées **en partant de la fin** de chaque grille affichée, jusqu'à
+  la première ligne remplie. Une ligne vide au milieu reste à sa place.
+- « Vide » = **tous** les champs saisis à la main sont vides (colonnes affichées
+  de la grille + désignation de ligne manuelle). Un seul champ rempli garde la
+  ligne. Ne comptent pas, car remplis d'office : le dépôt, les cases à cocher,
+  une valeur égale au défaut du champ, une quantité de 1.
+- Table obligatoire entièrement vide : une ligne est gardée, pour que le
+  message natif « champ obligatoire » s'affiche. Tables masquées jamais touchées.
+- Posé sur `Form.prototype.validate_and_save`, donc avant les scripts
+  `validate` des apps. ⚠️ `hooks.py` modifié : `supervisorctl restart all`
+  obligatoire en prod.
+
+---
+
 ## [1.42.0] - 2026-11-18
 
 ### iPhone — le mode « Site pour ordinateur » affiche enfin le desk ordinateur
