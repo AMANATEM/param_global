@@ -4,6 +4,16 @@ Toutes les modifications notables de l'app **Param Global** sont documentées ic
 
 ---
 
+## [1.44.1] - 2026-12-03
+
+### Réconciliation de Stock : grille sans colonne Dépôt
+
+- `GRILLES["Stock Reconciliation"]` passe à Article (7) + Quantité (3). Le
+  dépôt se choisit en haut du formulaire et `reconciliation_stock` 0.15.0 le
+  recopie sur chaque ligne.
+
+---
+
 ## [1.44.0] - 2026-11-30
 
 ### Le prix d'une ligne manuelle ne retombe plus à 0

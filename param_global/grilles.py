@@ -115,9 +115,10 @@ GRILLES = {
     },
     "Stock Reconciliation": {
         "Stock Reconciliation Item": [
-            ("item_code", 5),
-            ("warehouse", 3),
-            ("qty", 2),
+            # Pas de colonne Dépôt : il se choisit une fois, en haut du formulaire
+            # (`set_warehouse`), et `reconciliation_stock` le recopie sur chaque ligne.
+            ("item_code", 7),
+            ("qty", 3),
         ],
     },
 }
